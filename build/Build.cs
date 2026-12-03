@@ -14,7 +14,7 @@ class Build : NukeBuild
         Execute<Build>(x => x.CopyPackagesToNuGetCache) :
         Execute<Build>(x => x.CreateNugetPackages);
 
-    [NuGetPackage("CycloneDX", "CycloneDX.dll", Framework = "net8.0")] readonly Tool CycloneDx = null!;
+    [NuGetPackage("CycloneDX", "CycloneDX.dll", Framework = "net10.0")] readonly Tool CycloneDx = null!;
 
     [Parameter("Configuration to build - Default is 'Release'")]
     readonly Configuration Configuration = Configuration.Release;
