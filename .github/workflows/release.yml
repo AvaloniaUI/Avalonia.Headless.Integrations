@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    # The version is the branch name without "release/", e.g. release/12.3.0 packs 12.3.0.
+    branches: [ "release/*.*.*" ]
+
+jobs:
+
+  build:
+    uses: AvaloniaUI/build-common/.github/workflows/library-cicd.yml@main
+    with:
+      dotnet_sdk: 10.0.204
+      validate_release_branch: true
+      artifact_name: packages
+      artifact_glob: Avalonia.Headless.*.nupkg
+      push_package: 'false'
+
+  # Not pushed via library-cicd.yml, because it can't pass an environment with environment-specific secrets.
+  push:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: ./nupkgs
+      - name: Avalonia release
+        run: dotnet nuget push './nupkgs/Avalonia.Headless.*.nupkg' --api-key '${{ secrets.RELEASE_MANAGER_API_KEY }}' --source '${{ vars.RELEASE_MANAGER_UPLOAD_URL }}'

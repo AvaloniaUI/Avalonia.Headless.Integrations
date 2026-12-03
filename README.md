@@ -30,6 +30,16 @@ dotnet run --project build/_build.csproj
 Locally, this builds, tests and packs, then installs the packages as version `9999.0.0-localbuild` into the local NuGet cache, so other solutions can use them without a feed.
 On CI it runs the `CreateNugetPackages` target instead.
 
-Nightly packages are versioned `12.3.999-cibuildNNNNNNN-alpha`. The release versioning has not been decided yet.
-
 To build against a different Avalonia version, change `AvaloniaVersion` in `Directory.Build.props`. That version is also the minimum `Avalonia.Headless` version the packages depend on.
+
+## Nightly and release packages
+
+Every push to `main` runs the [Nightly](.github/workflows/nightly.yml) workflow, which pushes packages versioned `12.3.999-cibuildNNNNNNN-alpha` to the nightly feed.
+
+To release version `X.Y.Z`:
+
+1. Push a branch named `release/X.Y.Z`. The branch name sets the package version, so there is no version file to update.
+2. The [Release](.github/workflows/release.yml) workflow builds, tests and packs `X.Y.Z`, then its `push` job pushes the packages to the release manager feed.
+   That job runs in the `release` environment, which holds the `RELEASE_MANAGER_API_KEY` secret and the `RELEASE_MANAGER_UPLOAD_URL` variable, and waits for approval if the environment requires it.
+
+The Nightly workflow also runs on `release/*` branches, so the release packages are pushed to the nightly feed as well.
