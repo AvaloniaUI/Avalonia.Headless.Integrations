@@ -56,7 +56,14 @@ internal sealed class AvaloniaDelayEnumeratedTheoryTestCase
         IMessageBus messageBus,
         object?[] constructorArguments,
         ExceptionAggregator aggregator,
+#if XUNIT_V4
+        CancellationTokenSource cancellationTokenSource,
+        ParallelMode parallelMode,
+        ExecutionScheduler scheduler,
+        FixtureMappingManager methodFixtureMappings)
+#else
         CancellationTokenSource cancellationTokenSource)
+#endif
     {
         var tests = await aggregator.RunAsync(CreateTests, []);
 
@@ -68,10 +75,19 @@ internal sealed class AvaloniaDelayEnumeratedTheoryTestCase
                 messageBus,
                 aggregator,
                 cancellationTokenSource,
+#if XUNIT_V4
+                parallelMode,
+                scheduler,
+#endif
                 TestCaseDisplayName,
                 SkipReason,
                 explicitOption,
+#if XUNIT_V4
+                constructorArguments,
+                methodFixtureMappings))
+#else
                 constructorArguments))
+#endif
             .GetAwaiter()
             .GetResult();
 
