@@ -17,6 +17,7 @@
   <Folder Name="/src/">
     <Project Path="src/Avalonia.Headless.NUnit/Avalonia.Headless.NUnit.csproj" />
     <Project Path="src/Avalonia.Headless.XUnit/Avalonia.Headless.XUnit.csproj" />
+    <Project Path="src/Avalonia.Headless.XUnit.V4/Avalonia.Headless.XUnit.V4.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests/Directory.Build.props" />
@@ -24,5 +25,7 @@
     <Project Path="tests/Avalonia.Headless.NUnit.PerTest.UnitTests/Avalonia.Headless.NUnit.PerTest.UnitTests.csproj" />
     <Project Path="tests/Avalonia.Headless.XUnit.PerAssembly.UnitTests/Avalonia.Headless.XUnit.PerAssembly.UnitTests.csproj" />
     <Project Path="tests/Avalonia.Headless.XUnit.PerTest.UnitTests/Avalonia.Headless.XUnit.PerTest.UnitTests.csproj" />
+    <Project Path="tests/Avalonia.Headless.XUnit4.PerAssembly.UnitTests/Avalonia.Headless.XUnit4.PerAssembly.UnitTests.csproj" />
+    <Project Path="tests/Avalonia.Headless.XUnit4.PerTest.UnitTests/Avalonia.Headless.XUnit4.PerTest.UnitTests.csproj" />
   </Folder>
 </Solution>
