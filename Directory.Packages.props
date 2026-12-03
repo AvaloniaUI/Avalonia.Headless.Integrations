@@ -3,13 +3,18 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <PropertyGroup Label="xunit.v3 4.x">
+    <XunitV4Version>4.0.3</XunitV4Version>
+    <XunitV4TrxReportVersion>2.5.2</XunitV4TrxReportVersion>
+  </PropertyGroup>
+
   <ItemGroup Label="Avalonia">
     <PackageVersion Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Test frameworks">
     <PackageVersion Include="NUnit" Version="4.5.1" />
-    <PackageVersion Include="xunit.v3.extensibility.core" Version="3.2.2" />
+    <PackageVersion Include="xunit.v3.extensibility.core" Version="[3.2.2, 5.0.0)" />
   </ItemGroup>
 
   <ItemGroup Label="Test runners">

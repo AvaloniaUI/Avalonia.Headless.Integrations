@@ -26,14 +26,24 @@ public class AvaloniaTheoryDiscoverer : TheoryDiscoverer
         IXunitTestMethod testMethod,
         ITheoryAttribute theoryAttribute,
         ITheoryDataRow dataRow,
+#if XUNIT_V4
+        object?[] testMethodArguments,
+        string? index)
+#else
         object?[] testMethodArguments)
+#endif
     {
         var details = TestIntrospectionHelper.GetTestCaseDetailsForTheoryDataRow(
             discoveryOptions,
             testMethod,
             theoryAttribute,
             dataRow,
+#if XUNIT_V4
+            testMethodArguments,
+            index);
+#else
             testMethodArguments);
+#endif
         var traits = TestIntrospectionHelper.GetTraits(testMethod, dataRow);
 
         var testCase = new AvaloniaTestCase(
@@ -41,6 +51,10 @@ public class AvaloniaTheoryDiscoverer : TheoryDiscoverer
             details.TestCaseDisplayName,
             details.UniqueID,
             details.Explicit,
+#if XUNIT_V4
+            dataRow.Label,
+            dataRow.DisableParallelization ?? false,
+#endif
             details.SkipExceptions,
             details.SkipReason,
             details.SkipType,

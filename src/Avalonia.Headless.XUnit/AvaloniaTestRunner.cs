@@ -22,7 +22,14 @@ internal sealed class AvaloniaTestRunner : XunitTestRunnerBase<AvaloniaTestRunne
         ExplicitOption explicitOption,
         ExceptionAggregator aggregator,
         CancellationTokenSource cancellationTokenSource,
+#if XUNIT_V4
+        ParallelMode parallelMode,
+        ExecutionScheduler scheduler,
+#endif
         IReadOnlyCollection<IBeforeAfterTestAttribute> beforeAfterAttributes,
+#if XUNIT_V4
+        FixtureMappingManager caseFixtureMappings,
+#endif
         HeadlessUnitTestSession session)
     {
         await using var ctxt = new AvaloniaTestRunnerContext(
@@ -31,8 +38,15 @@ internal sealed class AvaloniaTestRunner : XunitTestRunnerBase<AvaloniaTestRunne
             explicitOption,
             aggregator,
             cancellationTokenSource,
+#if XUNIT_V4
+            parallelMode,
+            scheduler,
+#endif
             beforeAfterAttributes,
             constructorArguments,
+#if XUNIT_V4
+            caseFixtureMappings,
+#endif
             session
         );
         await ctxt.InitializeAsync();

@@ -1,0 +1,75 @@
+<Project>
+  <!--
+    The package carries two builds of Avalonia.Headless.XUnit with the same assembly identity and public API:
+      lib/<tfm>/     built against xunit.v3 3.x (the default)
+      xunit4/<tfm>/  built against xunit.v3 4.x, whose extensibility APIs aren't binary compatible with 3.x
+    After NuGet assets are resolved, this picks the build that matches the resolved xunit.v3.extensibility.core version.
+  -->
+  <Target Name="_AvaloniaHeadlessXUnitSelectXunitBuild"
+          AfterTargets="ResolvePackageAssets"
+          Condition="'$(AvaloniaHeadlessXUnitSkipXunitBuildSelection)' != 'true'">
+    <ItemGroup>
+      <_AvsXunitCoreAssembly Include="@(ResolvedCompileFileDefinitions)"
+                             Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' == 'xunit.v3.extensibility.core'" />
+      <_AvsXunitAotCoreAssembly Include="@(ResolvedCompileFileDefinitions)"
+                                Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' == 'xunit.v3.extensibility.core.aot'" />
+    </ItemGroup>
+
+    <PropertyGroup>
+      <_AvsXunitVersion>@(_AvsXunitCoreAssembly->Metadata('NuGetPackageVersion')->Distinct())</_AvsXunitVersion>
+      <_AvsXunitMajorVersion Condition="'$(_AvsXunitVersion)' != ''">$(_AvsXunitVersion.Split('.')[0])</_AvsXunitMajorVersion>
+      <_AvsXunitPackageRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..'))</_AvsXunitPackageRoot>
+    </PropertyGroup>
+
+    <Error Code="AVLNHXU001"
+           Condition="'$(XunitTestProjectAOT)' == 'true' or '@(_AvsXunitAotCoreAssembly)' != ''"
+           Text="Avalonia.Headless.XUnit doesn't support xUnit.net v3 Native AOT projects." />
+    <Error Code="AVLNHXU002"
+           Condition="'$(_AvsXunitMajorVersion)' != '' and '$(_AvsXunitMajorVersion)' != '3' and '$(_AvsXunitMajorVersion)' != '4'"
+           Text="Avalonia.Headless.XUnit supports xunit.v3 3.x and 4.x, but this project resolves xunit.v3.extensibility.core $(_AvsXunitVersion)." />
+
+    <!-- xunit.v3 4.x: replace the lib/ assets with the xunit4/ ones. -->
+    <ItemGroup Condition="'$(_AvsXunitMajorVersion)' == '4'">
+      <_AvsXunitV3Compile Include="@(ResolvedCompileFileDefinitions)"
+                          Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' == 'Avalonia.Headless.XUnit'" />
+      <_AvsXunitV3Runtime Include="@(RuntimeCopyLocalItems)"
+                          Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Avalonia.Headless.XUnit'" />
+
+      <_AvsXunitV3Compile>
+        <_AvsXunitV4PathInPackage>$([System.String]::Copy('%(PathInPackage)').Replace('lib/', 'xunit4/'))</_AvsXunitV4PathInPackage>
+      </_AvsXunitV3Compile>
+      <_AvsXunitV3Compile>
+        <_AvsXunitV4FullPath>$([MSBuild]::NormalizePath('$(_AvsXunitPackageRoot)', '%(_AvsXunitV4PathInPackage)'))</_AvsXunitV4FullPath>
+      </_AvsXunitV3Compile>
+      <_AvsXunitV3Runtime>
+        <_AvsXunitV4PathInPackage>$([System.String]::Copy('%(PathInPackage)').Replace('lib/', 'xunit4/'))</_AvsXunitV4PathInPackage>
+      </_AvsXunitV3Runtime>
+      <_AvsXunitV3Runtime>
+        <_AvsXunitV4FullPath>$([MSBuild]::NormalizePath('$(_AvsXunitPackageRoot)', '%(_AvsXunitV4PathInPackage)'))</_AvsXunitV4FullPath>
+      </_AvsXunitV3Runtime>
+
+      <!-- Transforms keep the other metadata (NuGetPackageId, DestinationSubPath, ...). -->
+      <_AvsXunitV4Compile Include="@(_AvsXunitV3Compile->'%(_AvsXunitV4FullPath)')" />
+      <_AvsXunitV4Runtime Include="@(_AvsXunitV3Runtime->'%(_AvsXunitV4FullPath)')" />
+
+      <_AvsXunitV4Compile>
+        <PathInPackage>%(_AvsXunitV4PathInPackage)</PathInPackage>
+        <HintPath>%(FullPath)</HintPath>
+      </_AvsXunitV4Compile>
+      <_AvsXunitV4Runtime>
+        <PathInPackage>%(_AvsXunitV4PathInPackage)</PathInPackage>
+      </_AvsXunitV4Runtime>
+    </ItemGroup>
+
+    <Error Code="AVLNHXU003"
+           Condition="'$(_AvsXunitMajorVersion)' == '4' and !Exists('%(_AvsXunitV4Compile.FullPath)')"
+           Text="The Avalonia.Headless.XUnit package is missing its xunit.v3 4.x build: %(_AvsXunitV4Compile.FullPath)" />
+
+    <ItemGroup Condition="'$(_AvsXunitMajorVersion)' == '4'">
+      <ResolvedCompileFileDefinitions Remove="@(_AvsXunitV3Compile)" />
+      <ResolvedCompileFileDefinitions Include="@(_AvsXunitV4Compile)" />
+      <RuntimeCopyLocalItems Remove="@(_AvsXunitV3Runtime)" />
+      <RuntimeCopyLocalItems Include="@(_AvsXunitV4Runtime)" />
+    </ItemGroup>
+  </Target>
+</Project>

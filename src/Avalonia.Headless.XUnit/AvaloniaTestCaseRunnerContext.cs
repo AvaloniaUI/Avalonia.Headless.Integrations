@@ -11,11 +11,33 @@ internal sealed class AvaloniaTestCaseRunnerContext(
     IMessageBus messageBus,
     ExceptionAggregator aggregator,
     CancellationTokenSource cancellationTokenSource,
+#if XUNIT_V4
+    ParallelMode parallelMode,
+    ExecutionScheduler scheduler,
+#endif
     string displayName,
     string? skipReason,
     ExplicitOption explicitOption,
     object?[] constructorArguments,
+#if XUNIT_V4
+    FixtureMappingManager methodFixtureMappings,
+#endif
     HeadlessUnitTestSession session)
+#if XUNIT_V4
+    : XunitTestCaseRunnerContext(
+        testCase,
+        tests,
+        explicitOption,
+        messageBus,
+        aggregator,
+        displayName,
+        skipReason,
+        cancellationTokenSource,
+        parallelMode,
+        scheduler,
+        constructorArguments,
+        methodFixtureMappings)
+#else
     : XunitTestCaseRunnerContext(
         testCase,
         tests,
@@ -26,6 +48,7 @@ internal sealed class AvaloniaTestCaseRunnerContext(
         skipReason,
         explicitOption,
         constructorArguments)
+#endif
 {
     public HeadlessUnitTestSession Session { get; } = session;
 }

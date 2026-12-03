@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);XUNIT;PERTEST</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" VersionOverride="$(XunitV4Version)" />
+    <PackageReference Update="Microsoft.Testing.Extensions.TrxReport" VersionOverride="$(XunitV4TrxReportVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Avalonia.Headless.XUnit.V4\Avalonia.Headless.XUnit.V4.csproj" />
+  </ItemGroup>
+</Project>

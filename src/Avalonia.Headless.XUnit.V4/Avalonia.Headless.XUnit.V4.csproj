@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Avalonia.Headless.XUnit sources, compiled against xunit.v3 4.x with XUNIT_V4 defined.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>$(AvsCurrentTargetFramework);$(AvsLegacyTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>Avalonia.Headless.XUnit</AssemblyName>
+    <RootNamespace>Avalonia.Headless.XUnit</RootNamespace>
+    <DefineConstants>$(DefineConstants);XUNIT_V4</DefineConstants>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Avalonia.Headless.XUnit\**\*.cs" Exclude="..\Avalonia.Headless.XUnit\bin\**;..\Avalonia.Headless.XUnit\obj\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="xunit.v3.extensibility.core" VersionOverride="$(XunitV4Version)" />
+  </ItemGroup>
+
+  <Import Project="$(RepositoryTargetsRoot)/NullableEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/SignEnable.targets" />
+</Project>

@@ -11,6 +11,33 @@
     <PackageReference Include="xunit.v3.extensibility.core" />
   </ItemGroup>
 
+  <ItemGroup Label="xunit.v3 4.x build">
+    <!-- Build it before packing; it's packed under xunit4/ instead of being referenced. -->
+    <ProjectReference Include="..\Avalonia.Headless.XUnit.V4\Avalonia.Headless.XUnit.V4.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+    <None Include="buildTransitive\Avalonia.Headless.XUnit.targets" Pack="true" PackagePath="buildTransitive\" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- NU5100: the xunit4/ assemblies are outside lib/ on purpose; buildTransitive selects them. -->
+    <NoWarn>$(NoWarn);NU5100</NoWarn>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AvsPackXunitV4Build</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <Target Name="_AvsPackXunitV4Build">
+    <MSBuild Projects="..\Avalonia.Headless.XUnit.V4\Avalonia.Headless.XUnit.V4.csproj"
+             Targets="GetTargetPath"
+             Properties="TargetFramework=$(TargetFramework)">
+      <Output TaskParameter="TargetOutputs" ItemName="_AvsXunitV4Assembly" />
+    </MSBuild>
+
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_AvsXunitV4Assembly);@(_AvsXunitV4Assembly->'%(RootDir)%(Directory)%(Filename).xml')"
+                              PackagePath="xunit4/$(TargetFramework)/" />
+    </ItemGroup>
+  </Target>
+
   <Import Project="$(RepositoryTargetsRoot)/NullableEnable.targets" />
   <Import Project="$(RepositoryTargetsRoot)/PackEnable.targets" />
   <Import Project="$(RepositoryTargetsRoot)/SignEnable.targets" />
