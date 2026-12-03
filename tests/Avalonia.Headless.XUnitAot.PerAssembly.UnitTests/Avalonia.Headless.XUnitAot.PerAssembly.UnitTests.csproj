@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);XUNIT</DefineConstants>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.aot.mtp-v2" />
+    <PackageReference Update="Microsoft.Testing.Extensions.TrxReport" VersionOverride="$(XunitV4TrxReportVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Avalonia.Headless.XUnit.Aot\Avalonia.Headless.XUnit.Aot.csproj" />
+    <!-- The package ships this generator under analyzers/; a project reference has to add it explicitly. -->
+    <ProjectReference Include="..\..\src\Avalonia.Headless.XUnit.Aot.Generators\Avalonia.Headless.XUnit.Aot.Generators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

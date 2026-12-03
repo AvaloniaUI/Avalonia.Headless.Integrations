@@ -15,6 +15,14 @@
   <ItemGroup Label="Test frameworks">
     <PackageVersion Include="NUnit" Version="4.5.1" />
     <PackageVersion Include="xunit.v3.extensibility.core" Version="[3.2.2, 5.0.0)" />
+    <!-- Native AOT support only exists in xunit.v3 4.x. -->
+    <PackageVersion Include="xunit.v3.extensibility.core.aot" Version="[$(XunitV4Version), 5.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Source generators">
+    <!-- The lowest Roslyn version xunit.v3.generatorutility supports. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0" />
+    <PackageVersion Include="xunit.v3.generatorutility" Version="$(XunitV4Version)" />
   </ItemGroup>
 
   <ItemGroup Label="Test runners">
@@ -22,5 +30,6 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.0.2" />
     <PackageVersion Include="NUnit3TestAdapter" Version="6.2.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <PackageVersion Include="xunit.v3.aot.mtp-v2" Version="$(XunitV4Version)" />
   </ItemGroup>
 </Project>

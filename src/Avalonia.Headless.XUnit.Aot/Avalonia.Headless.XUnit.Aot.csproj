@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- xunit.v3 Native AOT requires .NET 9 or later. -->
+    <TargetFramework>$(AvsCurrentTargetFramework)</TargetFramework>
+    <AssemblyName>Avalonia.Headless.XUnit.Aot</AssemblyName>
+    <RootNamespace>Avalonia.Headless.XUnit</RootNamespace>
+    <Description>Runs xUnit v3 Native AOT tests on the Avalonia headless platform, on the Avalonia UI thread.</Description>
+    <PackageTags>$(PackageTags);xunit;aot</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shared with the reflection-based integration. -->
+    <Compile Include="..\Avalonia.Headless.XUnit\AvaloniaTestExecution.cs" Link="Shared\AvaloniaTestExecution.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="xunit.v3.extensibility.core.aot" />
+  </ItemGroup>
+
+  <ItemGroup Label="Source generator">
+    <!-- Build it before packing; it's packed under analyzers/ instead of being referenced. -->
+    <ProjectReference Include="..\Avalonia.Headless.XUnit.Aot.Generators\Avalonia.Headless.XUnit.Aot.Generators.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AvsPackGenerator</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <Target Name="_AvsPackGenerator">
+    <MSBuild Projects="..\Avalonia.Headless.XUnit.Aot.Generators\Avalonia.Headless.XUnit.Aot.Generators.csproj"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_AvsGeneratorAssembly" />
+    </MSBuild>
+
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_AvsGeneratorAssembly)" PackagePath="analyzers/dotnet/cs/" />
+    </ItemGroup>
+  </Target>
+
+  <Import Project="$(RepositoryTargetsRoot)/NullableEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/PackEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/SignEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/TrimmingEnable.targets" />
+</Project>

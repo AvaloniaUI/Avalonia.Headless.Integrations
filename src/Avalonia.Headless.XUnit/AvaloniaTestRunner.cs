@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Avalonia.Threading;
 using Xunit.Sdk;
 using Xunit.v3;
 
@@ -51,14 +50,9 @@ internal sealed class AvaloniaTestRunner : XunitTestRunnerBase<AvaloniaTestRunne
         );
         await ctxt.InitializeAsync();
 
-        return await session.Dispatch(
-            async () =>
-            {
-                var dispatcher = Dispatcher.UIThread;
-                var summary = await Run(ctxt);
-                dispatcher.RunJobs();
-                return summary;
-            },
+        return await AvaloniaTestExecution.RunTestOnUIThread(
+            session,
+            () => Run(ctxt),
             ctxt.CancellationTokenSource.Token);
     }
 }

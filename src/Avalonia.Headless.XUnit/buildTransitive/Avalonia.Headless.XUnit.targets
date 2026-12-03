@@ -23,7 +23,7 @@
 
     <Error Code="AVLNHXU001"
            Condition="'$(XunitTestProjectAOT)' == 'true' or '@(_AvsXunitAotCoreAssembly)' != ''"
-           Text="Avalonia.Headless.XUnit doesn't support xUnit.net v3 Native AOT projects." />
+           Text="Avalonia.Headless.XUnit doesn't support xUnit.net v3 Native AOT projects. Reference Avalonia.Headless.XUnit.Aot instead." />
     <Error Code="AVLNHXU002"
            Condition="'$(_AvsXunitMajorVersion)' != '' and '$(_AvsXunitMajorVersion)' != '3' and '$(_AvsXunitMajorVersion)' != '4'"
            Text="Avalonia.Headless.XUnit supports xunit.v3 3.x and 4.x, but this project resolves xunit.v3.extensibility.core $(_AvsXunitVersion)." />

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
-using Avalonia.Threading;
 using Xunit.Sdk;
 using Xunit.v3;
 
@@ -67,9 +66,7 @@ internal sealed class AvaloniaDelayEnumeratedTheoryTestCase
     {
         var tests = await aggregator.RunAsync(CreateTests, []);
 
-        // We need to block the XUnit thread to ensure its concurrency throttle is effective.
-        // See https://github.com/AArnott/Xunit.StaFact/pull/55#issuecomment-826187354 for details.
-        var runSummary = Task.Run(async () => await AvaloniaTestCaseRunner.Instance.Run(
+        return AvaloniaTestExecution.RunTestCaseBlocking(() => AvaloniaTestCaseRunner.Instance.Run(
                 this,
                 tests,
                 messageBus,
@@ -84,13 +81,9 @@ internal sealed class AvaloniaDelayEnumeratedTheoryTestCase
                 explicitOption,
 #if XUNIT_V4
                 constructorArguments,
-                methodFixtureMappings))
+                methodFixtureMappings));
 #else
-                constructorArguments))
+                constructorArguments));
 #endif
-            .GetAwaiter()
-            .GetResult();
-
-        return runSummary;
     }
 }

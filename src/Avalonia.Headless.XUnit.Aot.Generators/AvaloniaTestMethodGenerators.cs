@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Xunit.Generators;
+
+namespace Avalonia.Headless.XUnit.Generators;
+
+// These mirror xunit's FactAttributeGenerator and TheoryAttributeGenerator. The only difference is the
+// generated factory: xunit's own factory, wrapped in AvaloniaTestCaseFactory so the tests run on the
+// Avalonia UI thread. The xunit.v3.generatorutility source handles everything else, from reading
+// the attribute properties and data attributes to registering the test class and method.
+
+/// <summary>
+/// Registers methods marked with <c>[AvaloniaFact]</c>.
+/// </summary>
+[TestMethodGenerator("Avalonia.Headless.XUnit.AvaloniaFactAttribute")]
+public sealed class AvaloniaFactAttributeGenerator : ITestMethodGenerator
+{
+    /// <inheritdoc/>
+    public CodeGenTestMethodRegistration? GetTestMethodRegistration(
+        SemanticModel semanticModel,
+        INamedTypeSymbol testClass,
+        MethodDeclarationSyntax testMethodSyntax,
+        IMethodSymbol testMethod,
+        AttributeData attribute)
+    {
+        if (!AvaloniaTestMethodGenerator.HasValidReturnType(testMethod))
+            return null;
+
+        var details = new FactMethodDetails(testClass, testMethodSyntax, testMethod, attribute);
+        if (!details.Process())
+            return null;
+
+        var initValues = new List<string> { $"MethodInvoker = {details.MethodInvoker}" };
+        AvaloniaTestMethodGenerator.AddCommonInitValues(initValues, details, testClass);
+
+        return AvaloniaTestMethodGenerator.CreateRegistration(details, "FactTestCaseFactory", initValues);
+    }
+}
+
+/// <summary>
+/// Registers methods marked with <c>[AvaloniaTheory]</c>.
+/// </summary>
+[TestMethodGenerator("Avalonia.Headless.XUnit.AvaloniaTheoryAttribute")]
+public sealed class AvaloniaTheoryAttributeGenerator : ITestMethodGenerator
+{
+    /// <inheritdoc/>
+    public CodeGenTestMethodRegistration? GetTestMethodRegistration(
+        SemanticModel semanticModel,
+        INamedTypeSymbol testClass,
+        MethodDeclarationSyntax testMethodSyntax,
+        IMethodSymbol testMethod,
+        AttributeData attribute)
+    {
+        if (!AvaloniaTestMethodGenerator.HasValidReturnType(testMethod))
+            return null;
+
+        if (testMethod.IsGenericMethod || testMethod.Parameters.Any(p => p.IsParams))
+            return null;
+
+        var details = new TheoryMethodDetails(testClass, testMethodSyntax, testMethod, attribute);
+        if (!details.Process())
+            return null;
+
+        var initValues = new List<string>
+        {
+            $"MethodInvokerFactory = {details.MethodInvokerFactory}",
+            $"ParameterNames = new string?[] {{ {string.Join(", ", details.ParameterNames.Select(p => p.ToCSharp()))} }}",
+        };
+
+        if (details.DisableDiscoveryEnumeration is not null)
+            initValues.Add($"DisableDiscoveryEnumeration = {details.DisableDiscoveryEnumeration.ToCSharp()}");
+        if (details.IncludeTestCaseIndex)
+            initValues.Add("IncludeTestCaseIndex = true");
+        if (details.ParameterDefaultValues is not null)
+            initValues.Add($"ParameterDefaultValues = new string?[] {{ {string.Join(", ", details.ParameterDefaultValues.Select(p => p.ToCSharp()))} }}");
+        if (details.SkipTestWithoutData)
+            initValues.Add("SkipTestWithoutData = true");
+
+        AvaloniaTestMethodGenerator.AddCommonInitValues(initValues, details, testClass);
+
+        return AvaloniaTestMethodGenerator.CreateRegistration(details, "TheoryTestCaseFactory", initValues);
+    }
+}
+
+internal static class AvaloniaTestMethodGenerator
+{
+    private static readonly HashSet<string> s_validReturnTypes =
+    [
+        "void",
+        "System.Threading.Tasks.Task",
+        "System.Threading.Tasks.ValueTask",
+    ];
+
+    public static bool HasValidReturnType(IMethodSymbol testMethod)
+        => s_validReturnTypes.Contains(testMethod.ReturnType.ToCSharp(includeGlobal: false));
+
+    public static void AddCommonInitValues(List<string> initValues, TestMethodDetails details, INamedTypeSymbol testClass)
+    {
+        if (details.DisplayName is not null)
+            initValues.Add($"DisplayName = {details.DisplayName.ToCSharp()}");
+        if (details.Explicit)
+            initValues.Add("Explicit = true");
+        if (details.SkipExceptions.Count != 0)
+            initValues.Add($"SkipExceptions = new global::System.Type[] {{ {string.Join(", ", details.SkipExceptions.Select(e => $"typeof({e})"))} }}");
+        if (details.SkipReason is not null)
+            initValues.Add($"SkipReason = {details.SkipReason.ToCSharp()}");
+        if (details.SkipUnless is not null)
+            initValues.Add($"SkipUnless = () => {(details.SkipType ?? testClass).ToCSharp()}.{details.SkipUnless}");
+        if (details.SkipWhen is not null)
+            initValues.Add($"SkipWhen = () => {(details.SkipType ?? testClass).ToCSharp()}.{details.SkipWhen}");
+        if (details.Timeout is not 0)
+            initValues.Add($"Timeout = {details.Timeout}");
+    }
+
+    public static CodeGenTestMethodRegistration CreateRegistration(
+        TestMethodDetails details,
+        string xunitFactoryType,
+        List<string> initValues)
+        => CodeGenTestMethodRegistration.FromTestMethodDetails(
+            details,
+            "new global::Avalonia.Headless.XUnit.AvaloniaTestCaseFactory("
+            + $"new global::Xunit.v3.{xunitFactoryType}() {{ {string.Join(", ", initValues)} }})");
+}

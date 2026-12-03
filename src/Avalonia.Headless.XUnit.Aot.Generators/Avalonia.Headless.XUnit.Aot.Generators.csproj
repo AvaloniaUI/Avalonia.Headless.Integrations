@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The source generator that registers [AvaloniaFact] and [AvaloniaTheory] tests for xunit.v3 Native AOT.
+    It's packed into Avalonia.Headless.XUnit.Aot under analyzers/, not shipped on its own.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <!-- Source-only package. Its files are compiled below, so TestClassGenerator can be renamed. -->
+    <PackageReference Include="xunit.v3.generatorutility"
+                      PrivateAssets="all"
+                      ExcludeAssets="contentFiles"
+                      GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <_AvsGeneratorUtilitySource>$(Pkgxunit_v3_generatorutility)/contentFiles/cs/netstandard2.0/xunit.v3.generatorutility/</_AvsGeneratorUtilitySource>
+    <_AvsTestClassGeneratorSource>$(_AvsGeneratorUtilitySource)TestMethod/TestClassGenerator.cs</_AvsTestClassGeneratorSource>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Pkgxunit_v3_generatorutility)' != ''">
+    <Compile Include="$(_AvsGeneratorUtilitySource)**/*.cs"
+             Exclude="$(_AvsTestClassGeneratorSource)"
+             LinkBase="xunit.v3.generatorutility"
+             Visible="false" />
+  </ItemGroup>
+
+  <!--
+    xunit's own generator compiles the same TestClassGenerator. The registration types it emits are
+    named after the generator class, so a test class with both [Fact] and [AvaloniaFact] tests would
+    get two generated types with the same name. Compile a copy named AvaloniaTestClassGenerator instead.
+  -->
+  <Target Name="_AvsRenameTestClassGenerator"
+          BeforeTargets="CoreCompile"
+          Condition="'$(Pkgxunit_v3_generatorutility)' != ''"
+          Inputs="$(_AvsTestClassGeneratorSource);$(MSBuildProjectFullPath)"
+          Outputs="$(IntermediateOutputPath)AvaloniaTestClassGenerator.g.cs">
+    <PropertyGroup>
+      <_AvsTestClassGeneratorText>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(_AvsTestClassGeneratorSource)')), '\bTestClassGenerator\b', 'AvaloniaTestClassGenerator'))</_AvsTestClassGeneratorText>
+    </PropertyGroup>
+    <Error Condition="!$(_AvsTestClassGeneratorText.Contains('class AvaloniaTestClassGenerator'))"
+           Text="Couldn't rename TestClassGenerator in $(_AvsTestClassGeneratorSource)." />
+    <WriteLinesToFile File="$(IntermediateOutputPath)AvaloniaTestClassGenerator.g.cs"
+                      Lines="$([MSBuild]::Escape($(_AvsTestClassGeneratorText)))"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="_AvsCompileTestClassGenerator" BeforeTargets="CoreCompile" AfterTargets="_AvsRenameTestClassGenerator">
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)AvaloniaTestClassGenerator.g.cs" />
+      <FileWrites Include="$(IntermediateOutputPath)AvaloniaTestClassGenerator.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

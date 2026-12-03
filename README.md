@@ -5,10 +5,11 @@ Packages that run unit tests on the [Avalonia](https://github.com/AvaloniaUI/Ava
 | Package | Test framework | Documentation |
 | --- | --- | --- |
 | `Avalonia.Headless.XUnit` | xUnit v3 | [Headless testing with xUnit](https://docs.avaloniaui.net/docs/testing/headless-xunit) |
+| `Avalonia.Headless.XUnit.Aot` | xUnit v3 4.x Native AOT | [Headless testing with xUnit](https://docs.avaloniaui.net/docs/testing/headless-xunit) |
 | `Avalonia.Headless.NUnit` | NUnit 4 | [Headless testing with NUnit](https://docs.avaloniaui.net/docs/testing/headless-nunit) |
 
-Both packages are built on `HeadlessUnitTestSession` from the `Avalonia.Headless` package, which stays in the Avalonia repository.
-These packages were built in the Avalonia repository up to version 12.2.
+All packages are built on `HeadlessUnitTestSession` from the `Avalonia.Headless` package, which stays in the Avalonia repository.
+`Avalonia.Headless.XUnit` and `Avalonia.Headless.NUnit` were built in the Avalonia repository up to version 12.2.
 
 ## Repository layout
 
