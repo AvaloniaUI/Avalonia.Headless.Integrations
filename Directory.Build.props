@@ -1,0 +1,34 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)build-common/Common.props" />
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <AvsCurrentTargetFramework>net10.0</AvsCurrentTargetFramework>
+    <AvsLegacyTargetFrameworks>net8.0</AvsLegacyTargetFrameworks>
+
+    <!-- The lowest Avalonia version the integrations build against. It becomes the minimum
+         Avalonia.Headless dependency of the packages, so raise it only on purpose. -->
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+
+    <!-- Version of the packages built locally. CI builds compute their own version in build/Build.cs. -->
+    <Version>12.3.999</Version>
+
+    <!-- NU1900: Error occurred while getting package vulnerability data -->
+    <!-- NU5104: A stable release of a package should not have a prerelease dependency -->
+    <NoWarn>$(NoWarn);NU1900;NU5104</NoWarn>
+
+    <RepoRoot Condition="'$(RepoRoot)' == ''">$(MSBuildThisFileDirectory)</RepoRoot>
+    <PackageOutputPath>$(RepoRoot)artifacts/packages</PackageOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <Product>Avalonia</Product>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>avalonia;avaloniaui;headless;testing;unit-testing</PackageTags>
+    <RepositoryUrl>https://github.com/AvaloniaUI/Avalonia.Headless.Integrations</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReleaseNotes>https://github.com/AvaloniaUI/Avalonia.Headless.Integrations/releases</PackageReleaseNotes>
+  </PropertyGroup>
+</Project>
