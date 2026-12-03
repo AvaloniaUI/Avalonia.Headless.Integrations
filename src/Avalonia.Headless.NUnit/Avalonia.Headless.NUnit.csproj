@@ -2,17 +2,18 @@
   <PropertyGroup>
     <TargetFrameworks>$(AvsCurrentTargetFramework);$(AvsLegacyTargetFrameworks)</TargetFrameworks>
     <IsTestProject>false</IsTestProject>
+    <Description>Runs NUnit tests on the Avalonia headless platform, on the Avalonia UI thread.</Description>
+    <PackageTags>$(PackageTags);nunit</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="NUnit" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Avalonia.Headless\Avalonia.Headless.csproj" />
-  </ItemGroup>
-
-  <Import Project="..\..\..\build\ApiDiff.props" />
-  <Import Project="..\..\..\build\DevAnalyzers.props" />
-  <Import Project="..\..\..\build\NullableEnable.props" />
+  <Import Project="$(RepositoryTargetsRoot)/NullableEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/PackEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/SignEnable.targets" />
 </Project>
