@@ -10,7 +10,7 @@ jobs:
   build:
     uses: AvaloniaUI/build-common/.github/workflows/library-cicd.yml@main
     with:
-      dotnet_sdk: 10.0.204
+      global_json_file: global.json
       validate_release_branch: true
       artifact_name: packages
       artifact_glob: Avalonia.Headless.*.nupkg
