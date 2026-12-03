@@ -9,9 +9,18 @@ using Xunit.v3;
 
 namespace Avalonia.Headless.XUnit;
 
+/// <summary>
+/// Discovers <see cref="AvaloniaTheoryAttribute"/> tests.
+/// With <see cref="AvaloniaTestFrameworkAttribute"/>, also discovers <see cref="TheoryAttribute"/> tests.
+/// These tests run on the Avalonia UI thread.
+/// </summary>
+/// <remarks>
+/// xUnit uses this type. It isn't meant to be used directly.
+/// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public class AvaloniaTheoryDiscoverer : TheoryDiscoverer
 {
+    /// <inheritdoc />
     protected override ValueTask<IReadOnlyCollection<IXunitTestCase>> CreateTestCasesForDataRow(
         ITestFrameworkDiscoveryOptions discoveryOptions,
         IXunitTestMethod testMethod,
@@ -46,6 +55,7 @@ public class AvaloniaTheoryDiscoverer : TheoryDiscoverer
         return ValueTask.FromResult<IReadOnlyCollection<IXunitTestCase>>([testCase]);
     }
 
+    /// <inheritdoc />
     protected override ValueTask<IReadOnlyCollection<IXunitTestCase>> CreateTestCasesForTheory(
         ITestFrameworkDiscoveryOptions discoveryOptions,
         IXunitTestMethod testMethod,

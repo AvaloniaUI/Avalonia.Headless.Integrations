@@ -12,6 +12,7 @@ namespace Avalonia.Headless.XUnit;
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = false)]
 public sealed class AvaloniaTestFrameworkAttribute : Attribute, ITestFrameworkAttribute
 {
+    /// <inheritdoc />
     public Type FrameworkType
         => typeof(AvaloniaTestFramework);
 }

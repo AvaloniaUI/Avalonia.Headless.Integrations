@@ -15,6 +15,7 @@ namespace Avalonia.Headless.NUnit;
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true, Inherited = false)]
 public sealed class AvaloniaTheoryAttribute : TheoryAttribute, IWrapSetUpTearDown
 {
+    /// <inheritdoc />
     public TestCommand Wrap(TestCommand command)
     {
         var session = HeadlessUnitTestSession.GetOrStartForAssembly(command.Test.Method?.MethodInfo.DeclaringType?.Assembly);

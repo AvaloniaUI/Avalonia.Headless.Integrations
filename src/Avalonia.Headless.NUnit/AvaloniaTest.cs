@@ -15,6 +15,7 @@ namespace Avalonia.Headless.NUnit;
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true, Inherited = false)]
 public sealed class AvaloniaTestAttribute : TestAttribute, IWrapSetUpTearDown
 {
+    /// <inheritdoc />
     public TestCommand Wrap(TestCommand command)
     {
         var session =
