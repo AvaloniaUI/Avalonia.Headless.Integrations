@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(AvsCurrentTargetFramework);$(AvsLegacyTargetFrameworks)</TargetFrameworks>
-    <IsTestProject>false</IsTestProject>
     <Description>Runs NUnit tests on the Avalonia headless platform, on the Avalonia UI thread.</Description>
     <PackageTags>$(PackageTags);nunit</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
