@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using Avalonia.Threading;
 
-namespace Avalonia.Headless.UnitTests;
+namespace Avalonia.Headless.Integrations.UnitTests;
 
 public class IsolationTests
 {

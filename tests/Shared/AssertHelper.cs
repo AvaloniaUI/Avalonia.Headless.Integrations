@@ -2,7 +2,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-namespace Avalonia.Headless.UnitTests;
+namespace Avalonia.Headless.Integrations.UnitTests;
 
 internal static class AssertHelper
 {

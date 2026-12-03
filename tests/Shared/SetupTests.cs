@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Avalonia.Headless.UnitTests;
+namespace Avalonia.Headless.Integrations.UnitTests;
 
 public class SetupTests
 #if XUNIT

@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 
-namespace Avalonia.Headless.UnitTests;
+namespace Avalonia.Headless.Integrations.UnitTests;
 
 public class ThreadingTests
 {

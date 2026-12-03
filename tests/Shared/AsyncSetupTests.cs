@@ -2,7 +2,7 @@
 
 using System.Threading.Tasks;
 
-namespace Avalonia.Headless.UnitTests;
+namespace Avalonia.Headless.Integrations.UnitTests;
 
 public class AsyncSetupTests
 {
