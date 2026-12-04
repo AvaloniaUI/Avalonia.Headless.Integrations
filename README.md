@@ -1,5 +1,7 @@
 # Avalonia Headless test framework integrations
 
+Test, don't merge.
+
 Packages that run unit tests on the [Avalonia](https://github.com/AvaloniaUI/Avalonia) headless platform, with each test running on the Avalonia UI thread:
 
 | Package | Test framework | Documentation |
