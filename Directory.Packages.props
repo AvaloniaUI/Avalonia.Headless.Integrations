@@ -8,6 +8,11 @@
     <XunitV4TrxReportVersion>2.5.2</XunitV4TrxReportVersion>
   </PropertyGroup>
 
+  <PropertyGroup Label="NUnit 5.x">
+    <!-- Avalonia.Headless.NUnit is built against NUnit 4.x; the NUnit5 test projects run it on NUnit 5. -->
+    <NUnitV5Version>5.0.0</NUnitV5Version>
+  </PropertyGroup>
+
   <ItemGroup Label="Avalonia">
     <PackageVersion Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
   </ItemGroup>
