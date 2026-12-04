@@ -1,0 +1,88 @@
+name: Bug Report
+description: File a bug report about a test framework integration
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is for the test framework integrations of Avalonia.Headless (xUnit, NUnit, and others).
+        Bugs in the headless platform itself, such as rendering, input, layout or `HeadlessUnitTestSession`, belong in [AvaloniaUI/Avalonia](https://github.com/AvaloniaUI/Avalonia/issues/new/choose).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is. Include the exception message and stack trace, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: To Reproduce
+      description: |
+        Steps to reproduce the behavior, preferably with a minimal project or a public repository.
+        For hangs and flaky tests, link a CI run or attach a dump if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: what-expected
+    attributes:
+      label: Expected behavior
+      description: A clear and concise description of what you expected to happen.
+  - type: dropdown
+    id: test-framework
+    attributes:
+      label: Test framework
+      options:
+        - xUnit
+        - NUnit
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: test-framework-version
+    attributes:
+      label: Test framework version
+      placeholder: e.g. xunit.v3 3.2.2, NUnit 4.5.1
+    validations:
+      required: true
+  - type: input
+    id: integration-version
+    attributes:
+      label: Integration package version
+      description: The version of `Avalonia.Headless.XUnit`, `Avalonia.Headless.NUnit` or other integration package.
+      placeholder: e.g. 12.2.1
+    validations:
+      required: true
+  - type: input
+    id: avalonia-version
+    attributes:
+      label: Avalonia version
+      description: Only if it differs from the integration package version.
+  - type: dropdown
+    id: isolation-level
+    attributes:
+      label: Test isolation level
+      options:
+        - PerTest (default)
+        - PerAssembly
+        - Not sure
+  - type: input
+    id: test-runner
+    attributes:
+      label: Test runner and .NET version
+      description: VSTest or Microsoft.Testing.Platform, run from an IDE or the command line.
+      placeholder: e.g. Microsoft.Testing.Platform, dotnet test, .NET 10
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+  - type: textarea
+    id: additional-info
+    attributes:
+      label: Additional context
+      description: Add any other context about the problem here.
