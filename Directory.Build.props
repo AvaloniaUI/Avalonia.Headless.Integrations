@@ -9,7 +9,7 @@
 
     <!-- The lowest Avalonia version the integrations build against. It becomes the minimum
          Avalonia.Headless dependency of the packages, so raise it only on purpose. -->
-    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <AvaloniaVersion>12.0.0</AvaloniaVersion>
 
     <!-- Version of the packages built locally. CI builds compute their own version in build/Build.cs. -->
     <Version>12.3.999</Version>
