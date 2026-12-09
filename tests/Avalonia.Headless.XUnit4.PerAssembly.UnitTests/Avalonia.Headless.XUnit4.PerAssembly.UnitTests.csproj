@@ -6,6 +6,7 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3.mtp-v2" VersionOverride="$(XunitV4Version)" />
     <PackageReference Update="Microsoft.Testing.Extensions.TrxReport" VersionOverride="$(XunitV4TrxReportVersion)" />
+    <PackageReference Include="Avalonia.Headless" VersionOverride="$(AvaloniaTestVersion)" />
   </ItemGroup>
 
   <ItemGroup>

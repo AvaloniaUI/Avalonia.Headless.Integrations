@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="Avalonia.Headless" VersionOverride="$(AvaloniaTestVersion)" />
   </ItemGroup>
 
   <ItemGroup>
