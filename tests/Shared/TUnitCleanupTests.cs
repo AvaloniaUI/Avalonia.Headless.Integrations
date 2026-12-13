@@ -20,17 +20,17 @@ public class CleanupTests
     public async Task Cleanup_Failure_Fails_The_Case_And_Allows_Recovery(string stage, CancellationToken cancellationToken)
     {
         var report = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.trx");
-        var start = new ProcessStartInfo("dotnet")
+        var assembly = Path.Combine(AppContext.BaseDirectory, typeof(CleanupTests).Assembly.GetName().Name + ".dll");
+        var runWithDotnet = File.Exists(assembly);
+        var start = new ProcessStartInfo(runWithDotnet ? "dotnet" : Environment.ProcessPath)
         {
-            ArgumentList =
-            {
-                typeof(CleanupTests).Assembly.Location, "--treenode-filter", "/*/*/CleanupFixture/*",
-                "--report-trx", "--report-trx-filename", report
-            },
+            ArgumentList = { "--treenode-filter", "/*/*/CleanupFixture/*", "--report-trx", "--report-trx-filename", report },
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false
         };
+        if (runWithDotnet)
+            start.ArgumentList.Insert(0, assembly);
         start.Environment["AVALONIA_HEADLESS_FAIL"] = stage;
         if (Environment.GetCommandLineArgs().Contains("--reflection"))
             start.ArgumentList.Add("--reflection");
