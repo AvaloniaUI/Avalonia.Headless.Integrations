@@ -6,14 +6,15 @@ Packages that run unit tests on the [Avalonia](https://github.com/AvaloniaUI/Ava
 | --- | --- | --- |
 | `Avalonia.Headless.XUnit` | xUnit v3 | [Headless testing with xUnit](https://docs.avaloniaui.net/docs/testing/headless-xunit) |
 | `Avalonia.Headless.NUnit` | NUnit 4 and 5 | [Headless testing with NUnit](https://docs.avaloniaui.net/docs/testing/headless-nunit) |
+| `Avalonia.Headless.TUnit` | TUnit 1.92.1+ | [Headless testing with TUnit](src/Avalonia.Headless.TUnit/README.md) |
 
-Both packages are built on `HeadlessUnitTestSession` from the `Avalonia.Headless` package, which stays in the Avalonia repository.
-These packages were built in the Avalonia repository up to version 12.2.
+All packages use `HeadlessUnitTestSession` from the `Avalonia.Headless` package, which stays in the Avalonia repository.
+The xUnit and NUnit packages were built in the Avalonia repository up to version 12.2.
 
 ## Repository layout
 
 - `src/` - the shipped packages.
-- `tests/Shared/` - tests of the integrations. Each project in `tests/` compiles these sources for one test framework (`XUNIT` or `NUNIT`) and one isolation level (`PERTEST` defined or not).
+- `tests/Shared/` - tests of the integrations. Each project in `tests/` compiles these sources for one test framework (`XUNIT`, `NUNIT` or `TUNIT`) and one isolation level (`PERTEST` defined or not).
 - `build/` - the NUKE build that compiles, tests and packs the repository.
 - `build-common/` - a submodule with the build targets, signing key and CI workflows shared by Avalonia libraries.
 
@@ -30,7 +31,7 @@ dotnet run --project build/_build.csproj
 Locally, this builds, tests and packs, then installs the packages as version `9999.0.0-localbuild` into the local NuGet cache, so other solutions can use them without a feed.
 On CI it runs the `CreateNugetPackages` target instead.
 
-To build against a different Avalonia version, change `AvaloniaVersion` in `Directory.Build.props`. That version is also the minimum `Avalonia.Headless` version the packages depend on.
+In `Directory.Build.props`, `AvaloniaVersion` sets the minimum Avalonia version for xUnit and NUnit. TUnit uses `AvaloniaTestVersion`, the version exercised by the integration tests.
 
 ## Nightly and release packages
 

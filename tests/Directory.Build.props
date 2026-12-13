@@ -2,7 +2,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <!--
-    Every test project compiles the same sources from Shared/, with XUNIT or NUNIT and
+    Every test project compiles the same sources from Shared/, with XUNIT, NUNIT or TUNIT and
     optionally PERTEST defined, so each integration is tested with both isolation levels.
   -->
   <PropertyGroup>

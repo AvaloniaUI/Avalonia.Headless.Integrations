@@ -4,7 +4,7 @@ using Avalonia.Threading;
 namespace Avalonia.Headless.Integrations.UnitTests;
 
 public class SetupTests
-#if XUNIT
+#if XUNIT || TUNIT
     : IDisposable
 #endif
 {
@@ -14,7 +14,7 @@ public class SetupTests
 #if NUNIT
     [SetUp]
     public void SetUp()
-#elif XUNIT
+#elif XUNIT || TUNIT
     public SetupTests()
 #endif
     {
@@ -31,6 +31,8 @@ public class SetupTests
         "Usage",
         "xUnit1026:Theory methods should use all of their parameters",
         Justification = "Used to run the test several times")]
+#elif TUNIT
+    [Test, Arguments(1), Arguments(2)]
 #endif
     public void Setup_TearDown_Should_Work(int index)
     {
@@ -41,6 +43,8 @@ public class SetupTests
     [AvaloniaTest]
 #elif XUNIT
     [AvaloniaFact]
+#elif TUNIT
+    [Test]
 #endif
     public void Setup_Runs_In_The_Same_Application_As_Test()
     {
@@ -51,7 +55,7 @@ public class SetupTests
 #if NUNIT
     [TearDown]
     public void TearDown()
-#elif XUNIT
+#elif XUNIT || TUNIT
     public void Dispose()
 #endif
     {

@@ -13,6 +13,8 @@ public class ThreadingTests
     [AvaloniaTest]
 #elif XUNIT
     [AvaloniaFact]
+#elif TUNIT
+    [Test]
 #endif
     public void Should_Be_On_Dispatcher_Thread()
     {
@@ -24,6 +26,8 @@ public class ThreadingTests
     [AvaloniaTest, Ignore("This test should always fail, enable to test if it fails")]
 #elif XUNIT
     [AvaloniaFact(Skip = "This test should always fail, enable to test if it fails")]
+#elif TUNIT
+    [Test, Skip("This test should always fail, enable to test if it fails")]
 #endif
     public void Should_Fail_Test_On_Delayed_Post_When_FlushDispatcher()
     {
@@ -34,6 +38,8 @@ public class ThreadingTests
     [AvaloniaTheory, TestCase(1), TestCase(10), TestCase(100)]
 #elif XUNIT
     [AvaloniaTheory, InlineData(1), InlineData(10), InlineData(100)]
+#elif TUNIT
+    [Test, Arguments(1), Arguments(10), Arguments(100)]
 #endif
     public async Task DispatcherTimer_Works_On_The_Same_Thread(int interval)
     {
@@ -71,6 +77,8 @@ public class ThreadingTests
         var testName = TestContext.CurrentContext.Test.Name;
         // Test.Name also includes parameters.
         AssertHelper.Equal(testName.Split('(').First(), runningMethodName);
+#elif TUNIT
+        AssertHelper.Equal(runningMethodName, TestContext.Current.Metadata.TestDetails.MethodName);
 #endif
     }
 }

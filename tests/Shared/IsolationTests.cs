@@ -19,6 +19,8 @@ public class IsolationTests
         "Usage",
         "xUnit1026:Theory methods should use all of their parameters",
         Justification = "Used to run the test several times with the proper isolation level")]
+#elif TUNIT
+    [Test, Arguments(1), Arguments(2), Arguments(3)]
 #endif
     public void Application_Instance_Should_Match_Isolation_Level(int runIndex)
     {
