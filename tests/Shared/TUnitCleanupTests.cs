@@ -1,8 +1,11 @@
+#if TUNIT
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Avalonia.Threading;
 
 namespace Avalonia.Headless.Integrations.UnitTests;
@@ -10,12 +13,20 @@ namespace Avalonia.Headless.Integrations.UnitTests;
 public class CleanupTests
 {
     // Observe the final runner result, including errors raised after the body has passed.
-    [Test, Arguments("dispose"), Arguments("dispatcher")]
+    [Test, Arguments("dispatcher"), Arguments("pending"), Arguments("exit"), Arguments("shutdown")]
+#if PERTEST
+    [Arguments("dispose")]
+#endif
     public async Task Cleanup_Failure_Fails_The_Case_And_Allows_Recovery(string stage, CancellationToken cancellationToken)
     {
+        var report = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.trx");
         var start = new ProcessStartInfo("dotnet")
         {
-            ArgumentList = { typeof(CleanupTests).Assembly.Location, "--treenode-filter", "/*/*/CleanupFixture/*" },
+            ArgumentList =
+            {
+                typeof(CleanupTests).Assembly.Location, "--treenode-filter", "/*/*/CleanupFixture/*",
+                "--report-trx", "--report-trx-filename", report
+            },
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false
@@ -30,16 +41,22 @@ public class CleanupTests
         try
         {
             await process.WaitForExitAsync(cancellationToken).WaitAsync(TimeSpan.FromSeconds(45), cancellationToken);
+            var log = await stdout + await stderr;
+            var message = stage is "exit" or "shutdown" ? "dispatcher stopped unexpectedly" : $"failure in {stage}";
+            AssertHelper.True(process.ExitCode == 2 && log.Contains(message), log);
+            var results = XDocument.Load(report).Descendants().Where(x => x.Name.LocalName == "UnitTestResult").ToArray();
+            AssertHelper.Equal(2, results.Length);
+            AssertHelper.Equal("Failed", Outcome(nameof(CleanupFixture.First_Case)));
+            AssertHelper.Equal("Passed", Outcome(nameof(CleanupFixture.Next_Case)));
+
+            string Outcome(string name) => results.Single(x => x.Attribute("testName").Value.Contains(name)).Attribute("outcome").Value;
         }
         finally
         {
             if (!process.HasExited)
                 process.Kill(entireProcessTree: true);
+            File.Delete(report);
         }
-
-        var log = await stdout + await stderr;
-        AssertHelper.True(process.ExitCode == 2 && log.Contains($"failure in {stage}") &&
-            log.Contains("failed: 1") && log.Contains("succeeded: 1"), log);
     }
 }
 
@@ -47,12 +64,23 @@ public class CleanupTests
 public class CleanupFixture : IAsyncDisposable
 {
     private static Application s_failed;
+    private static bool s_resumed;
+    private static bool s_disposedAfterResume;
     private static string Stage => Environment.GetEnvironmentVariable("AVALONIA_HEADLESS_FAIL");
 
     [Test]
-    public void First_Case()
+    public async Task First_Case()
     {
         s_failed = Application.Current;
+        if (Stage == "pending")
+        {
+            Dispatcher.UIThread.Post(() => throw new InvalidOperationException("failure in pending"));
+            await Dispatcher.UIThread.InvokeAsync(() => s_resumed = true, DispatcherPriority.Background);
+        }
+        if (Stage == "exit")
+            Dispatcher.UIThread.ExitAllFrames();
+        if (Stage == "shutdown")
+            Dispatcher.UIThread.InvokeShutdown();
     }
 
     public async ValueTask DisposeAsync()
@@ -61,6 +89,7 @@ public class CleanupFixture : IAsyncDisposable
         Dispatcher.UIThread.VerifyAccess();
         if (s_failed == Application.Current)
         {
+            s_disposedAfterResume = s_resumed;
             if (Stage == "dispose")
                 throw new InvalidOperationException("failure in dispose");
             if (Stage == "dispatcher")
@@ -75,5 +104,8 @@ public class CleanupFixture : IAsyncDisposable
         Dispatcher.UIThread.VerifyAccess();
         AssertHelper.NotNull(s_failed);
         AssertHelper.NotSame(s_failed, Application.Current);
+        if (Stage == "pending")
+            AssertHelper.True(s_disposedAfterResume);
     }
 }
+#endif

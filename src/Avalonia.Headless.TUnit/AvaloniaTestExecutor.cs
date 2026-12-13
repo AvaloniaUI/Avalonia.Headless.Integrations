@@ -101,6 +101,7 @@ internal sealed class AvaloniaTestExecutor(TestContext context) : ITestExecutor,
             if (_cleanupErrors != null)
             {
                 var failure = new AggregateException("Avalonia headless cleanup failed.", _cleanupErrors);
+                _cleanupErrors = null;
                 using var current = context.MakeCurrent();
                 Console.Error.WriteLine(failure);
                 if (context.Execution.Result is { State: TestState.Passed, IsOverridden: false })

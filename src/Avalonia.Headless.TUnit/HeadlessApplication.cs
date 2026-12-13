@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,9 +17,10 @@ internal sealed class HeadlessApplication
 
     private readonly AssemblyHookContext _owner;
     private readonly HeadlessUnitTestSession _session;
-    private readonly TaskCompletionSource<Dispatcher> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly TaskCompletionSource _stop = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<DispatcherFrame> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private List<Exception>? _postedErrors;
+    private bool _stopRequested;
 
     private HeadlessApplication(AssemblyHookContext owner)
     {
@@ -28,9 +30,10 @@ internal sealed class HeadlessApplication
 
         // A worker must not retain the requesting test's ambient execution context.
         using (ExecutionContext.SuppressFlow())
+        {
             _session = HeadlessUnitTestSession.StartNew(entryPoint);
-
-        _ = PumpAsync();
+            _ = PumpAsync();
+        }
     }
 
     public static HeadlessApplication Acquire(TestContext context)
@@ -77,13 +80,25 @@ internal sealed class HeadlessApplication
     {
         try
         {
-            // Cancelling the frame can strand a continuation that needs the dispatcher for teardown.
-            await _session.Dispatch(async () =>
+            // Dispatch's async overload waits for the task after the frame exits. Own the frame
+            // so an unexpected dispatcher shutdown cannot strand a continuation on that thread.
+            await _session.Dispatch(() =>
             {
-                _ready.TrySetResult(Dispatcher.UIThread);
-                await _stop.Task;
-                return 0;
+                var frame = new DispatcherFrame();
+                frame.Dispatcher.UnhandledException += OnUnhandledException;
+                try
+                {
+                    _ready.TrySetResult(frame);
+                    frame.Dispatcher.PushFrame(frame);
+                }
+                finally
+                {
+                    frame.Dispatcher.UnhandledException -= OnUnhandledException;
+                }
+                if (!_stopRequested)
+                    throw new InvalidOperationException("The Avalonia dispatcher stopped unexpectedly.");
             }, CancellationToken.None).ConfigureAwait(false);
+            ThrowPostedErrors();
             _finished.TrySetResult();
         }
         catch (Exception ex)
@@ -93,13 +108,29 @@ internal sealed class HeadlessApplication
         }
     }
 
+    private void OnUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs args)
+    {
+        // Keep pumping until any pending fixture operation and its teardown have completed.
+        if (!args.Handled)
+        {
+            (_postedErrors ??= []).Add(args.Exception);
+            args.Handled = true;
+        }
+    }
+
+    private void ThrowPostedErrors()
+    {
+        if (_postedErrors != null)
+            throw new AggregateException("Unhandled Avalonia dispatcher error.", _postedErrors);
+    }
+
     public async Task<T> InvokeAsync<T>(TestContext context, Func<ValueTask<T>> action)
     {
-        var dispatcher = await _ready.Task.ConfigureAwait(false);
+        var frame = await _ready.Task.ConfigureAwait(false);
         if (_finished.Task.IsCompleted)
             await ThrowStoppedAsync().ConfigureAwait(false);
 
-        var operation = dispatcher.InvokeAsync(async () =>
+        var operation = frame.Dispatcher.InvokeAsync(async () =>
         {
             using (context.MakeCurrent())
                 return await action();
@@ -123,11 +154,22 @@ internal sealed class HeadlessApplication
         {
             if (this == s_shared)
             {
-                await InvokeAsync(context, () =>
+                try
                 {
-                    Dispatcher.UIThread.RunJobs();
-                    return new ValueTask<int>(0);
-                }).ConfigureAwait(false);
+                    await InvokeAsync(context, () =>
+                    {
+                        Dispatcher.UIThread.RunJobs();
+                        ThrowPostedErrors();
+                        return new ValueTask<int>(0);
+                    }).ConfigureAwait(false);
+                }
+                catch
+                {
+                    // A failed startup or pump cannot serve subsequent tests.
+                    s_shared = null;
+                    await StopAsync().ConfigureAwait(false);
+                    throw;
+                }
             }
             else
                 await StopAsync().ConfigureAwait(false);
@@ -161,9 +203,18 @@ internal sealed class HeadlessApplication
 
     private async Task StopAsync()
     {
-        _stop.TrySetResult();
         try
         {
+            if (_ready.Task.IsCompletedSuccessfully && !_finished.Task.IsCompleted)
+            {
+                var frame = await _ready.Task.ConfigureAwait(false);
+                frame.Dispatcher.Post(() =>
+                {
+                    _stopRequested = true;
+                    frame.Continue = false;
+                });
+            }
+
             // Dispatch can finish inline on the worker. Join it from an asynchronous continuation.
             await _finished.Task.ConfigureAwait(false);
         }
