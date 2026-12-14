@@ -40,10 +40,22 @@ internal sealed class HeadlessApplication
 
     public static HeadlessApplication Acquire(TestContext context)
     {
+        // TUnit groups by the first NotInParallel. A later key adds no restriction to global
+        // exclusion, but its Order would be lost. ParallelGroup limits exclusion to the group.
+        NotInParallelConstraint? first = null;
         foreach (var constraint in context.Parallelism.Constraints)
         {
-            if (constraint is ParallelGroupConstraint or NotInParallelConstraint { NotInParallelConstraintKeys.Count: > 0 })
-                throw new InvalidOperationException("AvaloniaTest requires exclusive scheduling. Remove ParallelGroup and keyed NotInParallel attributes.");
+            if (constraint is NotInParallelConstraint serial)
+            {
+                first ??= serial;
+                if (serial.NotInParallelConstraintKeys.Count == 0 ||
+                    (first.NotInParallelConstraintKeys.Count == 0 && first.Order == serial.Order))
+                    continue;
+            }
+            else if (constraint is not ParallelGroupConstraint)
+                continue;
+
+            throw new InvalidOperationException("AvaloniaTest requires exclusive scheduling. Remove ParallelGroup or the conflicting NotInParallel order.");
         }
 
         if (!s_gate.Wait(0))
@@ -187,6 +199,7 @@ internal sealed class HeadlessApplication
         }
     }
 
+    [After(HookType.TestSession)]
     public static async Task StopSessionAsync(TestSessionContext context)
     {
         if (s_shared?._owner.TestSessionContext != context)

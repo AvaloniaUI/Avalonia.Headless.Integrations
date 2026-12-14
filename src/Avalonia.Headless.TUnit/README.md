@@ -59,8 +59,28 @@ Await all dispatched work. Discovery, data sources, shared dependencies, event r
 
 By default each test case gets a fresh application. Retries recreate the fixture and share that case's application until final factory and data-row cleanup. Close windows and undo application changes in teardown before a retry.
 
-Use `[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]` to share an application across cases in one assembly for one run. Run unrelated assemblies in separate processes while a shared application is active. The adapter requests exclusive scheduling. Avoid parallel groups, keyed parallel constraints and competing executors on these fixtures.
+Use `[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]` to share an application across cases in one assembly for one run. Run unrelated assemblies in separate processes while a shared application is active.
+
+The adapter requests exclusive scheduling. You can keep a default-order `[NotInParallel("database")]` on a method, class or assembly. The UI test still runs exclusively, even against tests using other keys. TUnit uses the first `NotInParallel` constraint for scheduling. The adapter rejects a key that takes precedence over global exclusion or specifies a different order. It also rejects `[ParallelGroup]`, which limits exclusion to the group. Avoid competing executors on these fixtures.
 
 Fixture disposal and dispatcher failures fail an otherwise passing test. A previous failure or explicit result override takes precedence. TUnit handles errors in factory event handlers separately and can log them without failing the test. A failed application startup or dispatcher ends the shared lifetime. The next case gets a fresh application.
 
 Cancellation is cooperative. A pending initializer or body must unwind before the dispatcher can be released. Use an external process timeout for unresponsive tests.
+
+## Rendering and input
+
+For the themed rendering tests, add `Avalonia.Skia` and `Avalonia.Themes.Simple` to the test project at the same version as Avalonia.Headless. Replace the app builder from the first example with this application and register it using `[assembly: AvaloniaTestApplication(typeof(TestApplication))]`.
+
+```csharp
+public class TestApplication : Application
+{
+    public TestApplication() => Styles.Add(new Avalonia.Themes.Simple.SimpleTheme());
+
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<TestApplication>()
+        .UseHarfBuzz()
+        .UseSkia()
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+}
+```
+
+After showing a window, `window.CaptureRenderedFrame()` advances the render timer and returns a disposable bitmap. Capture the first frame before requesting a compositor snapshot. Close windows in teardown, especially when sharing an application.

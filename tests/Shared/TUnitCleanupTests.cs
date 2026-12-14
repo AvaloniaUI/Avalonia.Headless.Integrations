@@ -29,6 +29,24 @@ public class CleanupTests
         string Outcome(string name) => results.Single(x => x.Attribute("testName").Value.Contains(name)).Attribute("outcome").Value;
     }
 
+    [Test, NotInParallel("database")]
+    public void Keyed_Test_Keeps_Global_Exclusion()
+    {
+        Dispatcher.UIThread.VerifyAccess();
+        var constraints = TestContext.Current.Parallelism.Constraints.OfType<NotInParallelConstraint>().ToArray();
+        AssertHelper.Equal(0, constraints.First().NotInParallelConstraintKeys.Count);
+        AssertHelper.True(constraints.Any(c => c.NotInParallelConstraintKeys.Contains("database")));
+    }
+
+    [Test]
+    public async Task Conflicting_Schedules_Are_Rejected(CancellationToken cancellationToken)
+    {
+        var (exitCode, log, results) = await RunChild("SchedulingFixture", null, cancellationToken);
+        AssertHelper.True(exitCode == 2, log);
+        AssertHelper.Equal(3, results.Length);
+        AssertHelper.True(results.All(x => x.Attribute("outcome").Value == "Failed" && x.Value.Contains("requires exclusive scheduling")), log);
+    }
+
 #if PERTEST
     [Test]
     public async Task Another_Assembly_Can_Start_Only_After_The_Owner_Stops(CancellationToken cancellationToken)
@@ -76,6 +94,19 @@ public class CleanupTests
             File.Delete(report);
         }
     }
+}
+
+[Explicit]
+public class SchedulingFixture
+{
+    [Test, ParallelGroup("group")]
+    public void Group() { }
+
+    [Test, NotInParallel("early", Order = -1)]
+    public void KeyedFirst() { }
+
+    [Test, NotInParallel("late", Order = 10)]
+    public void DifferentOrder() { }
 }
 
 [Explicit]

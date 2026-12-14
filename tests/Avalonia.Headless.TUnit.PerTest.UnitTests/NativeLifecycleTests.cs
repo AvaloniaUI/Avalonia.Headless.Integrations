@@ -115,7 +115,7 @@ public sealed class NativeLifecycleTests(NativeLifecycleTests.Service service) :
             return default;
         }
 
-        public async Task<object> Create(
+        async Task<object> IClassConstructor.Create(
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type,
             ClassConstructorMetadata metadata)
         {

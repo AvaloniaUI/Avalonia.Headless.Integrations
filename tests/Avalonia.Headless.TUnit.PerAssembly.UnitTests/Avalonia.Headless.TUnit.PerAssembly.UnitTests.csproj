@@ -7,6 +7,8 @@
     <PackageReference Include="TUnit" />
     <PackageReference Remove="Microsoft.Testing.Extensions.TrxReport" />
     <PackageReference Include="Avalonia.Headless" VersionOverride="$(AvaloniaTestVersion)" />
+    <PackageReference Include="Avalonia.Skia" VersionOverride="$(AvaloniaTestVersion)" />
+    <PackageReference Include="Avalonia.Themes.Simple" VersionOverride="$(AvaloniaTestVersion)" />
   </ItemGroup>
 
   <ItemGroup>

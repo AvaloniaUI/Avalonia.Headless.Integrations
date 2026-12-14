@@ -36,6 +36,5 @@ public sealed class AvaloniaTestAttribute : Attribute, ITestDiscoveryEventReceiv
     }
 
     /// <summary>Releases a shared application after TUnit finishes the session's fixtures.</summary>
-    [After(HookType.TestSession)]
     public static Task StopSession(TestSessionContext context) => HeadlessApplication.StopSessionAsync(context);
 }
