@@ -27,6 +27,7 @@ public class IsolationTests
     {
         var currentApp = Application.Current;
         var currentDispatcher = Dispatcher.UIThread;
+        AssertHelper.NotNull(currentApp);
 
         if (s_previousAppRef is not null && s_previousDispatcherRef is not null)
         {

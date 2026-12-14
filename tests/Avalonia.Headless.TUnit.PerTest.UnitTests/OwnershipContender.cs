@@ -11,6 +11,7 @@ public class OwnershipContender
     {
         Dispatcher.UIThread.VerifyAccess();
         AssertHelper.NotNull(OwnershipFixture.Owner);
+        AssertHelper.NotNull(Application.Current);
         AssertHelper.NotSame(OwnershipFixture.Owner, Application.Current);
         AssertHelper.NotSame(OwnershipFixture.OwnerDispatcher, Dispatcher.UIThread);
     }
