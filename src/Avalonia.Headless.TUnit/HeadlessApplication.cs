@@ -10,6 +10,8 @@ namespace Avalonia.Headless.TUnit;
 
 internal sealed class HeadlessApplication
 {
+    private const string UnexpectedExit = "The Avalonia dispatcher stopped unexpectedly.";
+
     // Avalonia's UI dispatcher is process-wide. The scheduler normally excludes other tests.
     // The guard also covers other host requests while a cancelled fixture is still unwinding.
     private static readonly SemaphoreSlim s_gate = new(1, 1);
@@ -96,7 +98,7 @@ internal sealed class HeadlessApplication
                     frame.Dispatcher.UnhandledException -= OnUnhandledException;
                 }
                 if (!_stopRequested)
-                    throw new InvalidOperationException("The Avalonia dispatcher stopped unexpectedly.");
+                    throw new InvalidOperationException(UnexpectedExit);
             }, CancellationToken.None).ConfigureAwait(false);
             ThrowPostedErrors();
             _finished.TrySetResult();
@@ -133,7 +135,12 @@ internal sealed class HeadlessApplication
         var operation = frame.Dispatcher.InvokeAsync(async () =>
         {
             using (context.MakeCurrent())
-                return await action();
+            {
+                var result = await action();
+                if (!frame.Continue)
+                    throw new InvalidOperationException(UnexpectedExit);
+                return result;
+            }
         });
 
         if (await Task.WhenAny(operation, _finished.Task).ConfigureAwait(false) != operation)
@@ -210,7 +217,8 @@ internal sealed class HeadlessApplication
                 var frame = await _ready.Task.ConfigureAwait(false);
                 frame.Dispatcher.Post(() =>
                 {
-                    _stopRequested = true;
+                    // A queued stop can run after a test called ExitAllFrames but before PushFrame returns.
+                    _stopRequested = frame.Continue;
                     frame.Continue = false;
                 });
             }
