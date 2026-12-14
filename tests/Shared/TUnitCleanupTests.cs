@@ -19,12 +19,35 @@ public class CleanupTests
 #endif
     public async Task Cleanup_Failure_Fails_The_Case_And_Allows_Recovery(string stage, CancellationToken cancellationToken)
     {
+        var (exitCode, log, results) = await RunChild("CleanupFixture", stage, cancellationToken);
+        var message = stage is "exit" or "shutdown" ? "dispatcher stopped unexpectedly" : $"failure in {stage}";
+        AssertHelper.True(exitCode == 2 && log.Contains(message), log);
+        AssertHelper.Equal(2, results.Length);
+        AssertHelper.Equal("Failed", Outcome(nameof(CleanupFixture.First_Case)));
+        AssertHelper.Equal("Passed", Outcome(nameof(CleanupFixture.Next_Case)));
+
+        string Outcome(string name) => results.Single(x => x.Attribute("testName").Value.Contains(name)).Attribute("outcome").Value;
+    }
+
+#if PERTEST
+    [Test]
+    public async Task Another_Assembly_Can_Start_Only_After_The_Owner_Stops(CancellationToken cancellationToken)
+    {
+        var (exitCode, log, results) = await RunChild("Ownership*", null, cancellationToken);
+        AssertHelper.True(exitCode == 0, log);
+        AssertHelper.Equal(2, results.Length);
+        AssertHelper.True(results.All(x => x.Attribute("outcome").Value == "Passed"), log);
+    }
+#endif
+
+    private static async Task<(int ExitCode, string Log, XElement[] Results)> RunChild(string fixture, string stage, CancellationToken cancellationToken)
+    {
         var report = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.trx");
         var assembly = Path.Combine(AppContext.BaseDirectory, typeof(CleanupTests).Assembly.GetName().Name + ".dll");
         var runWithDotnet = File.Exists(assembly);
         var start = new ProcessStartInfo(runWithDotnet ? "dotnet" : Environment.ProcessPath)
         {
-            ArgumentList = { "--treenode-filter", "/*/*/CleanupFixture/*", "--report-trx", "--report-trx-filename", report },
+            ArgumentList = { "--treenode-filter", $"/*/*/{fixture}/*", "--report-trx", "--report-trx-filename", report },
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false
@@ -42,14 +65,9 @@ public class CleanupTests
         {
             await process.WaitForExitAsync(cancellationToken).WaitAsync(TimeSpan.FromSeconds(45), cancellationToken);
             var log = await stdout + await stderr;
-            var message = stage is "exit" or "shutdown" ? "dispatcher stopped unexpectedly" : $"failure in {stage}";
-            AssertHelper.True(process.ExitCode == 2 && log.Contains(message), log);
+            AssertHelper.True(File.Exists(report), log);
             var results = XDocument.Load(report).Descendants().Where(x => x.Name.LocalName == "UnitTestResult").ToArray();
-            AssertHelper.Equal(2, results.Length);
-            AssertHelper.Equal("Failed", Outcome(nameof(CleanupFixture.First_Case)));
-            AssertHelper.Equal("Passed", Outcome(nameof(CleanupFixture.Next_Case)));
-
-            string Outcome(string name) => results.Single(x => x.Attribute("testName").Value.Contains(name)).Attribute("outcome").Value;
+            return (process.ExitCode, log, results);
         }
         finally
         {

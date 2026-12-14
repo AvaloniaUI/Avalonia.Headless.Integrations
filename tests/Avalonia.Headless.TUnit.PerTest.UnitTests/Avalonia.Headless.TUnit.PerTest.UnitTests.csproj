@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Fixtures\Avalonia.Headless.TUnit.Owner\Avalonia.Headless.TUnit.Owner.csproj" />
     <ProjectReference Include="..\..\src\Avalonia.Headless.TUnit\Avalonia.Headless.TUnit.csproj" />
   </ItemGroup>
 </Project>

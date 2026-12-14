@@ -28,6 +28,7 @@
     <Project Path="tests/Avalonia.Headless.NUnit5.PerTest.UnitTests/Avalonia.Headless.NUnit5.PerTest.UnitTests.csproj" />
     <Project Path="tests/Avalonia.Headless.TUnit.PerAssembly.UnitTests/Avalonia.Headless.TUnit.PerAssembly.UnitTests.csproj" />
     <Project Path="tests/Avalonia.Headless.TUnit.PerTest.UnitTests/Avalonia.Headless.TUnit.PerTest.UnitTests.csproj" />
+    <Project Path="tests/Fixtures/Avalonia.Headless.TUnit.Owner/Avalonia.Headless.TUnit.Owner.csproj" />
     <Project Path="tests/Avalonia.Headless.XUnit.PerAssembly.UnitTests/Avalonia.Headless.XUnit.PerAssembly.UnitTests.csproj" />
     <Project Path="tests/Avalonia.Headless.XUnit.PerTest.UnitTests/Avalonia.Headless.XUnit.PerTest.UnitTests.csproj" />
     <Project Path="tests/Avalonia.Headless.XUnit4.PerAssembly.UnitTests/Avalonia.Headless.XUnit4.PerAssembly.UnitTests.csproj" />
