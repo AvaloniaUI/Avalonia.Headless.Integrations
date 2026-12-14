@@ -10,6 +10,8 @@ public class AsyncTests
     [AvaloniaTest]
 #elif XUNIT
     [AvaloniaFact]
+#elif TUNIT
+    [Test]
 #endif
     public async Task Async_Test_Should_Continue_On_Dispatcher_Thread()
     {
@@ -25,6 +27,8 @@ public class AsyncTests
     [AvaloniaTheory, TestCase(1), TestCase(10)]
 #elif XUNIT
     [AvaloniaTheory, InlineData(1), InlineData(10)]
+#elif TUNIT
+    [Test, Arguments(1), Arguments(10)]
 #endif
     public async Task Async_Theory_Should_Continue_On_Dispatcher_Thread(int delay)
     {
@@ -60,5 +64,7 @@ public class AsyncTests
         TestContext.CurrentContext.CancellationToken;
 #elif XUNIT
         TestContext.Current.CancellationToken;
+#elif TUNIT
+        TestContext.Current.Execution.CancellationToken;
 #endif
 }

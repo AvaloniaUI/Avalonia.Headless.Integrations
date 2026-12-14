@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Avalonia.Threading;
 
 namespace Avalonia.Headless.Integrations.UnitTests;
@@ -19,11 +20,14 @@ public class IsolationTests
         "Usage",
         "xUnit1026:Theory methods should use all of their parameters",
         Justification = "Used to run the test several times with the proper isolation level")]
+#elif TUNIT
+    [Test, Arguments(1), Arguments(2), Arguments(3)]
 #endif
     public void Application_Instance_Should_Match_Isolation_Level(int runIndex)
     {
         var currentApp = Application.Current;
         var currentDispatcher = Dispatcher.UIThread;
+        AssertHelper.NotNull(currentApp);
 
         if (s_previousAppRef is not null && s_previousDispatcherRef is not null)
         {
@@ -33,17 +37,15 @@ public class IsolationTests
 
             if (isolationLevel == AvaloniaTestIsolationLevel.PerTest)
             {
+                AssertNotReused(currentApp, currentDispatcher);
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
                 GC.Collect();
 
-                AssertHelper.False(s_previousAppRef.TryGetTarget(out var previousApp),
+                AssertHelper.False(s_previousAppRef.TryGetTarget(out _),
                     "Previous Application instance should have been collected.");
-                AssertHelper.False(s_previousDispatcherRef.TryGetTarget(out var previousDispatcher),
+                AssertHelper.False(s_previousDispatcherRef.TryGetTarget(out _),
                     "Previous Dispatcher instance should have been collected.");
-
-                AssertHelper.False(previousApp == currentApp);
-                AssertHelper.False(previousDispatcher == currentDispatcher);
             }
             else if (isolationLevel == AvaloniaTestIsolationLevel.PerAssembly)
             {
@@ -63,5 +65,15 @@ public class IsolationTests
 
         s_previousAppRef = new WeakReference<Application>(currentApp);
         s_previousDispatcherRef = new WeakReference<Dispatcher>(currentDispatcher);
+    }
+
+    // Check identity while the old targets may still exist. Drop the strong locals before forcing GC.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void AssertNotReused(Application currentApp, Dispatcher currentDispatcher)
+    {
+        if (s_previousAppRef.TryGetTarget(out var previousApp))
+            AssertHelper.NotSame(previousApp, currentApp);
+        if (s_previousDispatcherRef.TryGetTarget(out var previousDispatcher))
+            AssertHelper.NotSame(previousDispatcher, currentDispatcher);
     }
 }

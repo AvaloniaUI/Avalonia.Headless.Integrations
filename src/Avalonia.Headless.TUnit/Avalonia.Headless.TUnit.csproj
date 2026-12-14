@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(AvsCurrentTargetFramework)</TargetFramework>
+    <Description>Runs TUnit fixtures and tests on the Avalonia headless UI thread.</Description>
+    <PackageTags>$(PackageTags);tunit</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" VersionOverride="$(AvaloniaTestVersion)" />
+    <PackageReference Include="TUnit.Core" />
+  </ItemGroup>
+
+  <Import Project="$(RepositoryTargetsRoot)/NullableEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/PackEnable.targets" />
+  <Import Project="$(RepositoryTargetsRoot)/SignEnable.targets" />
+</Project>

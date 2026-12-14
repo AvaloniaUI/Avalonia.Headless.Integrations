@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);TUNIT</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Remove="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="Avalonia.Headless" VersionOverride="$(AvaloniaTestVersion)" />
+    <PackageReference Include="Avalonia.Skia" VersionOverride="$(AvaloniaTestVersion)" />
+    <PackageReference Include="Avalonia.Themes.Simple" VersionOverride="$(AvaloniaTestVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Avalonia.Headless.TUnit\Avalonia.Headless.TUnit.csproj" />
+  </ItemGroup>
+</Project>

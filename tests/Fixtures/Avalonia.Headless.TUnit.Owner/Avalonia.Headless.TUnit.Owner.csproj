@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <IsTestProject>false</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="../../Shared/**/*.cs" />
+    <PackageReference Remove="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="TUnit" />
+    <ProjectReference Include="../../../src/Avalonia.Headless.TUnit/Avalonia.Headless.TUnit.csproj" />
+  </ItemGroup>
+</Project>
